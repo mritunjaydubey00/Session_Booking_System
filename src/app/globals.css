@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+@theme {
+  --color-burgundy: #6D2932;
+  --color-deep-burgundy: #481D25;
+  --color-cream: #F5F0E8;
+  --color-warm-white: #FAF8F4;
+  --color-charcoal: #201D1C;
+  --color-muted-grey: #77716D;
+  --font-serif: Georgia, "Times New Roman", serif;
+  --font-sans: Arial, Helvetica, sans-serif;
+}
+
+:root { --background: #FAF8F4; --foreground: #201D1C; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--background); color: var(--foreground); font-family: Arial, Helvetica, sans-serif; }
+a { transition: color 160ms ease, border-color 160ms ease, background 160ms ease; }
+.container { width: min(1180px, calc(100% - 40px)); margin-inline: auto; }
+.section { padding-block: 96px; }
+.section-sm { padding-block: 64px; }
+.brand-mark { display: flex; flex-direction: column; line-height: 1; color: #481D25; }
+.brand-mark span { font: 11px Arial, sans-serif; letter-spacing: .22em; text-transform: uppercase; }
+.brand-mark strong { margin-top: 5px; font: 21px Georgia, serif; }
+.nav-link { font-size: 14px; color: #201D1C; }
+.nav-link:hover { color: #6D2932; }
+.button { min-height: 48px; align-items: center; justify-content: center; border-radius: 2px; padding-inline: 22px; font-size: 14px; font-weight: 700; letter-spacing: .02em; }
+.button-primary { background: #6D2932; color: #fff; }
+.button-primary:hover { background: #481D25; }
+.button-light { background: #F5F0E8; color: #481D25; }
+.button-outline { border: 1px solid #6D2932; color: #6D2932; }
+.button-outline:hover { background: #6D2932; color: #fff; }
+.eyebrow { color: #6D2932; font-size: 12px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+.display { font-family: Georgia, "Times New Roman", serif; font-size: clamp(48px, 7vw, 84px); line-height: .98; letter-spacing: -.045em; }
+.heading { font-family: Georgia, "Times New Roman", serif; font-size: clamp(38px, 5vw, 60px); line-height: 1.05; letter-spacing: -.035em; }
+.subheading { font-family: Georgia, "Times New Roman", serif; font-size: clamp(26px, 3vw, 38px); line-height: 1.15; }
+.card { border: 1px solid rgba(32,29,28,.12); background: #fff; }
+.field { width: 100%; min-height: 48px; border: 1px solid rgba(32,29,28,.18); background: #fff; padding: 12px 14px; outline: none; }
+.field:focus { border-color: #6D2932; box-shadow: 0 0 0 3px rgba(109,41,50,.09); }
+.footer-heading { font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }

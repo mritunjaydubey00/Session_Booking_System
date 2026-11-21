@@ -1,0 +1,14 @@
+"use client";
+/* eslint-disable react-hooks/set-state-in-effect */
+import { useEffect,useState } from "react";
+import { AdminShell } from "@/components/admin/admin-shell";
+
+export default function ConsultationsPage() {
+ type Consultation = { id:string; scheduledAt:string; status:string; client:{fullName:string} };
+ type EnquiryOption = { id:string; client:{id:string;fullName:string} };
+ const [items,setItems]=useState<Consultation[]>([]); const [clients,setClients]=useState<EnquiryOption[]>([]); const [error,setError]=useState("");
+ async function load(){const res=await fetch("/api/admin/consultations");if(res.status===401){location.href="/admin/login";return;}const data=await res.json();if(res.ok)setItems(data);else setError(data.error||"Unable to load.");}
+ useEffect(()=>{load();fetch("/api/admin/enquiries").then(r=>r.json()).then(d=>Array.isArray(d)&&setClients(d));},[]);
+ async function create(e:React.FormEvent<HTMLFormElement>){e.preventDefault();const f=new FormData(e.currentTarget);const payload={clientId:f.get("clientId"),enquiryId:f.get("enquiryId")||null,scheduledAt:f.get("scheduledAt"),meetLink:f.get("meetLink")};const res=await fetch("/api/admin/consultations",{method:"POST",headers:{ "Content-Type":"application/json" },body:JSON.stringify(payload)});if(res.ok){(e.target as HTMLFormElement).reset();load();}else setError("Could not create consultation.");}
+ return <AdminShell title="Consultations"><div className="grid gap-6 lg:grid-cols-[340px_1fr]"><form onSubmit={create} className="card h-fit p-6"><p className="eyebrow">Create consultation</p><label className="mt-5 block text-sm font-bold">Client<select name="clientId" className="field mt-2" required><option value="">Select client</option>{clients.map(c=><option key={c.id} value={c.client.id}>{c.client.fullName}</option>)}</select></label><input type="hidden" name="enquiryId"/><label className="mt-4 block text-sm font-bold">Scheduled date and time<input name="scheduledAt" type="datetime-local" className="field mt-2" required /></label><label className="mt-4 block text-sm font-bold">Google Meet link<input name="meetLink" type="url" className="field mt-2" /></label><button className="button button-primary mt-5 w-full">Create</button>{error&&<p className="mt-4 text-sm text-burgundy">{error}</p>}</form><div className="card overflow-x-auto"><table className="w-full text-left text-sm"><thead className="border-b border-charcoal/10 bg-cream"><tr><th className="p-4">Client</th><th className="p-4">Scheduled</th><th className="p-4">Status</th></tr></thead><tbody>{items.length?items.map(i=><tr key={i.id} className="border-b border-charcoal/10"><td className="p-4">{i.client.fullName}</td><td className="p-4">{new Date(i.scheduledAt).toLocaleString()}</td><td className="p-4">{i.status}</td></tr>):<tr><td colSpan={3} className="p-8 text-center text-muted-grey">No consultations scheduled.</td></tr>}</tbody></table></div></div></AdminShell>;
+}

@@ -1,0 +1,13 @@
+"use client";
+import { useState } from "react";
+
+export function ContactForm() {
+  const [loading,setLoading]=useState(false); const [message,setMessage]=useState(""); const [error,setError]=useState("");
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setLoading(true); setMessage(""); setError("");
+    const form=new FormData(event.currentTarget);
+    const payload={fullName:form.get("fullName"),email:form.get("email"),phone:form.get("phone"),category:form.get("category"),problemDescription:form.get("problemDescription"),privacyConsent:form.get("privacyConsent")==="on"};
+    try { const res=await fetch("/api/enquiries",{method:"POST",headers:{ "Content-Type":"application/json" },body:JSON.stringify(payload)}); const data=await res.json(); if(!res.ok)throw new Error(data.error||"Submission failed."); setMessage(data.message); (event.target as HTMLFormElement).reset(); } catch(e){setError(e instanceof Error?e.message:"Submission failed.");} finally{setLoading(false);}
+  }
+  return <form onSubmit={submit} className="card grid gap-5 p-6 md:p-10"><h2 className="subheading">Send a brief enquiry</h2><div className="grid gap-5 md:grid-cols-2"><label className="text-sm font-bold">Full name *<input name="fullName" className="field mt-2" required /></label><label className="text-sm font-bold">Email *<input name="email" type="email" className="field mt-2" required /></label></div><label className="text-sm font-bold">Phone <span className="font-normal text-muted-grey">(optional)</span><input name="phone" className="field mt-2" /></label><label className="text-sm font-bold">Area of inquiry<select name="category" className="field mt-2" required><option value="">Select</option><option>Personal challenges</option><option>Academic challenges</option><option>Career decisions</option><option>Productivity</option><option>Difficult decisions</option><option>Interpersonal challenges</option><option>Practical challenges</option><option>Other</option></select></label><label className="text-sm font-bold">Brief description *<textarea name="problemDescription" className="field mt-2 min-h-32" required minLength={20}/></label><label className="flex gap-3 text-sm"><input name="privacyConsent" type="checkbox" required/><span>I consent to this information being collected and used to respond to my enquiry.</span></label>{error&&<p className="text-sm text-burgundy">{error}</p>}<button disabled={loading} className="button button-primary self-start">{loading?"Sending...":"Send Enquiry"}</button>{message&&<p role="status" className="border-l-2 border-burgundy px-4 py-3 text-sm">{message}</p>}</form>;
+}
