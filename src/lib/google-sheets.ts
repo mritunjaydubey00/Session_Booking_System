@@ -93,11 +93,11 @@ async function getAccessToken(config: SheetsConfig): Promise<string> {
   const key = await crypto.subtle.importKey(
     "pkcs8",
     pemToBuffer(config.privateKey).buffer as ArrayBuffer,
-    { name: "RSASSA-PKCS8", hash: "SHA-256" },
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
     false,
     ["sign"],
   );
-  const signature = await crypto.subtle.sign("RSASSA-PKCS8", key, new TextEncoder().encode(unsigned));
+  const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned));
   const assertion = `${unsigned}.${base64UrlEncode(new Uint8Array(signature))}`;
   const response = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
