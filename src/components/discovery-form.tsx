@@ -16,7 +16,7 @@ export function DiscoveryForm() {
 
   const set = (name:string,value:string|boolean) => setData(v=>({...v,[name]:value}));
   const validateStep = () => {
-    if (step===0 && (!String(data.fullName).trim() || !/^\\S+@\\S+\\.\\S+$/.test(String(data.email)))) return "Please enter your name and a valid email address.";
+    if (step===0 && (!String(data.fullName).trim() || !/^\S+@\S+\.\S+$/.test(String(data.email)))) return "Please enter your name and a valid email address.";
     if (step===1 && (!data.category || String(data.problemDescription).trim().length < 20)) return "Choose a category and describe the problem in at least 20 characters.";
     if (step===2 && (!String(data.duration).trim() || !String(data.obstacles).trim() || !String(data.desiredOutcome).trim())) return "Please complete duration, obstacles and desired outcome.";
     if (step===3 && (!data.supportFormat || !data.urgency)) return "Please choose a support format and urgency.";
