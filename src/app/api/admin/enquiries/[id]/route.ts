@@ -1,36 +1,70 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { findSheetRowByReference, updateSheetRow, deleteSheetRow } from "@/lib/google-sheets";
 
-const statusValues = ["NEW","UNDER_REVIEW","APPROVED","REJECTED","CONSULTATION_BOOKED","COMPLETED"];
-
-export async function GET(_: NextRequest, context: { params: Promise<{ id: string }> }) {
-  if (!(await getSession())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const { id } = await context.params;
-  try {
-    const enquiry = await prisma.enquiry.findUnique({ where: { id }, include: { client: true, questionnaire: true, notes: { include: { author: true }, orderBy: { createdAt: "desc" } }, consultation: true } });
-    if (!enquiry) return NextResponse.json({ error: "Not found" }, { status: 404 });
-    return NextResponse.json(enquiry);
-  } catch { return NextResponse.json({ error: "Record unavailable." }, { status: 503 }); }
-}
-
-export async function PATCH(request: NextRequest, context: { params: Promise<{ id: string }> }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const { id } = await context.params;
+  const { id } = await params;
   try {
-    const body = await request.json();
-    if (body.status && !statusValues.includes(body.status)) return NextResponse.json({ error: "Invalid status." }, { status: 400 });
-    if (typeof body.note === "string" && body.note.trim()) {
-      await prisma.internalNote.create({ data: { enquiryId: id, authorId: String(session.sub), content: body.note.trim().slice(0, 5000) } });
-    }
-    const enquiry = await prisma.enquiry.update({ where: { id }, data: body.status ? { status: body.status } : {}, include: { client: true, questionnaire: true, notes: { include: { author: true }, orderBy: { createdAt: "desc" } } } });
-    return NextResponse.json(enquiry);
-  } catch { return NextResponse.json({ error: "Update failed." }, { status: 503 }); }
+    const row = await findSheetRowByReference(id);
+    if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return NextResponse.json({
+      id: row.reference,
+      status: row.status,
+      createdAt: row.submittedAt,
+      client: { fullName: row.fullName, email: row.email, phone: row.phone || null },
+      questionnaire: {
+        category: row.category || "Contact enquiry",
+        responses: {
+          fullName: row.fullName,
+          email: row.email,
+          phone: row.phone,
+          category: row.category,
+          problemDescription: row.problemDescription,
+          duration: row.duration,
+          previousAttempts: row.previousAttempts,
+          obstacles: row.obstacles,
+          desiredOutcome: row.desiredOutcome,
+          supportFormat: row.supportFormat,
+          urgency: row.urgency,
+          additionalContext: row.additionalContext,
+        },
+      },
+      notes: row.notes ? [{ id: "notes", content: row.notes, createdAt: row.submittedAt }] : [],
+    });
+  } catch {
+    console.error("Enquiry record unavailable");
+    return NextResponse.json({ error: "Enquiry record unavailable." }, { status: 503 });
+  }
 }
 
-export async function DELETE(_: NextRequest, context: { params: Promise<{ id: string }> }) {
-  if (!(await getSession())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const { id } = await context.params;
-  try { await prisma.enquiry.delete({ where: { id } }); return NextResponse.json({ ok: true }); } catch { return NextResponse.json({ error: "Delete failed." }, { status: 503 }); }
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const session = await getSession();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const { id } = await params;
+  try {
+    const body = await request.json();
+    const status = typeof body.status === "string" ? body.status : undefined;
+    const note = typeof body.note === "string" ? body.note : undefined;
+    if (status) await updateSheetRow(id, status, note);
+    else if (note) await updateSheetRow(id, "NEW", note);
+    return NextResponse.json({ ok: true });
+  } catch {
+    console.error("Update failed");
+    return NextResponse.json({ error: "Update failed." }, { status: 503 });
+  }
+}
+
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const session = await getSession();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const { id } = await params;
+  try {
+    await deleteSheetRow(id);
+    return NextResponse.json({ ok: true });
+  } catch {
+    console.error("Delete failed");
+    return NextResponse.json({ error: "Delete failed." }, { status: 503 });
+  }
 }
