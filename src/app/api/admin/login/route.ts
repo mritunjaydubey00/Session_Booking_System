@@ -15,13 +15,19 @@ export async function POST(request: NextRequest) {
   try {
     const { email, password } = await request.json();
     if (typeof email !== "string" || typeof password !== "string") return NextResponse.json({ error: "Invalid credentials." }, { status: 400 });
-    const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-    const adminPassword = process.env.ADMIN_PASSWORD ?? "";
-    if (!adminEmail || !adminPassword) return NextResponse.json({ error: "Authentication is unavailable." }, { status: 503 });
-    const emailOk = timingSafeEqual(email.trim().toLowerCase(), adminEmail);
-    const passOk = timingSafeEqual(password, adminPassword);
-    if (!emailOk || !passOk) return NextResponse.json({ error: "Invalid credentials." }, { status: 401 });
-    await createSession({ id: "owner", email: adminEmail, role: "OWNER" });
+    const adminEmails = process.env.ADMIN_EMAIL?.split(",").map(e => e.trim().toLowerCase()) ?? [];
+    const adminPasswords = process.env.ADMIN_PASSWORD?.split(",").map(p => p.trim()) ?? [];
+    if (adminEmails.length === 0 || adminPasswords.length === 0) return NextResponse.json({ error: "Authentication is unavailable." }, { status: 503 });
+
+    const inputEmail = email.trim().toLowerCase();
+    const emailIndex = adminEmails.findIndex(e => timingSafeEqual(inputEmail, e));
+
+    // Verify email exists and password at corresponding index matches
+    if (emailIndex === -1 || emailIndex >= adminPasswords.length || !timingSafeEqual(password, adminPasswords[emailIndex])) {
+      return NextResponse.json({ error: "Invalid credentials." }, { status: 401 });
+    }
+
+    await createSession({ id: `owner-${emailIndex}`, email: adminEmails[emailIndex], role: "OWNER" });
     return NextResponse.json({ ok: true });
   } catch {
     console.error("Admin login failed");
