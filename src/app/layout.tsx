@@ -7,6 +7,11 @@ import Script from "next/script";
 export const metadata: Metadata = {
   title: { default: "Professional Problem-Solving", template: "%s | Professional Problem-Solving" },
   description: "Turning confusion into actionable plans through structured, confidential problem-solving coaching.",
+  icons: {
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
