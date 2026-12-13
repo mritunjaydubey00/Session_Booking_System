@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Metadata } from "next";
 import { PageHero } from "@/components/page-hero";
 
 export const metadata: Metadata = { title: "Testimonials", description: "Verified client feedback and testimonials." };
@@ -7,7 +8,7 @@ export default function TestimonialsPage() {
   return (
     <section className="section bg-burgundy text-white">
       <div className="container">
-        <PageHero eyebrow="Testimonials" title="Client feedback" />
+        <PageHero eyebrow="Testimonials" title="Client feedback" intro="Genuine feedback from clients who have experienced structured, confidential problem-solving coaching." />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {/* Testimonial 1 */}
           <article className="bg-cream/10 border-l-4 border-burgundy p-6 hover:border-burgundy transition-colors">
